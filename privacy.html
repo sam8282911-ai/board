@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>개인정보 처리 안내 · 질문·후기 게시판</title>
+<meta name="description" content="질문·후기 게시판에 글을 쓰실 때 받는 정보와 그 처리 방법입니다.">
+<meta name="theme-color" content="#0e6070">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* 이 쪽은 다른 곳에서 아무것도 받지 않습니다(글꼴도 기기에 있는 것을 씁니다). */
+:root{
+  color-scheme:light;
+  --bg:#f6f7f5; --paper:#ffffff; --ink:#1b201f; --soft:#5b6664; --line:#dde2e0;
+  --mark:#0e6070; --markbg:#d7ecef;
+  --sans:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#101414; --paper:#161b1b; --ink:#e7ecea; --soft:#9aa7a4; --line:#2a3332;
+  --mark:#6cc6d6; --markbg:#173a40;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 var(--sans);-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:780px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.home{display:inline-flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-weight:700;font-size:18px}
+.home small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+.logo{width:44px;height:44px;flex:none}
+h1{font-size:30px;line-height:1.3;margin:22px 0 2px}
+.date{margin:0 0 14px;color:var(--soft);font-size:15px}
+.lead{margin:0 0 6px;font-size:20px;font-weight:700;color:var(--mark)}
+p{margin:8px 0}
+ul{margin:6px 0;padding-left:1.25em}
+li{margin:5px 0}
+li::marker{color:var(--mark)}
+a{color:var(--mark);text-underline-offset:3px}
+h2{font-size:20px;line-height:1.4;margin:4px 0 6px}
+.sum{background:var(--markbg);border-radius:14px;padding:14px 18px;margin:18px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:14px 0}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:26px;color:var(--soft);font-size:15px}
+.open{display:inline-block;padding:10px 20px;border-radius:10px;background:var(--mark);color:var(--paper);font-weight:700;text-decoration:none}
+@media (max-width:480px){body{font-size:16px} h1{font-size:26px} .card{padding:14px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="./"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="15" fill="var(--mark)"/>
+      <path d="M13 18a6 6 0 0 1 6-6h25a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H30l-9 8v-8h-2a6 6 0 0 1-6-6z" fill="var(--paper)"/>
+      <path d="M21 21h20M21 29h13" stroke="var(--mark)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="46" cy="45" r="10" fill="var(--markbg)"/>
+      <path d="M41.5 45.5l3 3 6-6.5" fill="none" stroke="var(--mark)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg><span>질문·후기 게시판<small>황성민 전도사가 만든 앱</small></span></a>
+
+  <h1>개인정보 처리 안내</h1>
+  <p class="date">시행일 2026년 12월 8일</p>
+
+  <p class="lead">글을 쓰실 때 받는 것은 이름과 글뿐입니다.</p>
+  <p>질문·후기 게시판(https://sam8282911-ai.github.io/board/, 아래 ‘게시판’)은 황성민 전도사가 만든 앱의 질문과 사용 후기를 받는 곳입니다. 회원 가입이 없고, 광고, 방문 통계 도구, 쿠키도 쓰지 않습니다. 아래에 글을 쓰실 때 무엇을 받는지, 어디에 두고 언제 지우는지 적어 두었습니다.</p>
+
+  <section class="sum" aria-labelledby="h0">
+    <h2 id="h0">한눈에 보기</h2>
+    <ul>
+      <li>글을 쓸 때 이름, 제목, 내용(후기는 별점도)을 받습니다. 이름과 글은 누구나 볼 수 있습니다. 비밀글은 글쓴이와 관리자만 봅니다.</li>
+      <li>글은 관리자(황성민)의 구글 계정에 있는 구글 시트에 보관합니다.</li>
+      <li>글은 글 비밀번호로 언제든 직접 지울 수 있고, 관리자에게 지워 달라고 하실 수도 있습니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h1">
+    <h2 id="h1">1. 받는 정보</h2>
+    <ul>
+      <li>글쓴이 이름(실명이 아닌 별명이어도 됩니다), 글 제목과 내용, 사용 후기의 별점, 어느 앱에 대한 글인지, 글을 쓴 시각</li>
+      <li>글 비밀번호: 그대로 저장하지 않고, 되돌릴 수 없는 값(해시)으로 바꿔 저장합니다. 관리자도 원래 비밀번호를 알 수 없습니다.</li>
+      <li>전화번호, 메일 주소, 집 주소 같은 연락처는 받지 않습니다. 글에도 적지 말아 주세요. 답은 게시판에 드립니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h2">
+    <h2 id="h2">2. 쓰는 곳</h2>
+    <ul>
+      <li>질문에 답하고, 앱을 고치고 더 낫게 만드는 데에만 씁니다.</li>
+      <li>다른 사람이나 회사에 주거나 팔지 않습니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h3">
+    <h2 id="h3">3. 보관하는 곳</h2>
+    <ul>
+      <li>글은 Google의 Apps Script와 Google 시트(관리자의 구글 계정)에 보관합니다. 글을 보내고 받을 때 Google 서버를 거치므로, Google에는 기기의 인터넷 주소(IP) 같은 접속 정보가 전해집니다. 관리자는 이 접속 정보를 받거나 볼 수 없습니다.</li>
+      <li>게시판 화면 파일은 GitHub Pages(GitHub)에서 받습니다. GitHub은 보안을 위해 방문자의 인터넷 주소를 기록합니다.</li>
+      <li>이 서비스들은 각 회사의 개인정보 처리방침을 따릅니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h4">
+    <h2 id="h4">4. 보관 기간과 지우는 방법</h2>
+    <ul>
+      <li>글은 글쓴이나 관리자가 지울 때까지 보관합니다.</li>
+      <li>글쓴이는 글을 쓸 때 정한 비밀번호로 언제든 글을 고치거나 지울 수 있습니다. 지운 글은 구글 시트에서도 바로 지워지고, 되살릴 수 없습니다.</li>
+      <li>글 비밀번호를 잊으셨으면 메일이나 카카오톡으로 알려 주세요. 본인 글인지 확인한 뒤 지워 드립니다.</li>
+      <li>광고, 욕설, 다른 사람의 개인정보가 담긴 글은 관리자가 숨기거나 지울 수 있습니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h5">
+    <h2 id="h5">5. 이 기기에 잠시 남는 것</h2>
+    <ul>
+      <li>쓰던 글이 실수로 사라지지 않도록, 쓰는 동안의 글과 고른 앱을 이 창(탭)을 닫을 때까지만 브라우저에 임시로 둡니다. 글을 올리면 바로 지웁니다.</li>
+      <li>관리자 로그인 표시는 관리자의 기기에만 남고, 창을 닫거나 12시간이 지나면 지워집니다.</li>
+      <li>쿠키는 쓰지 않습니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h6">
+    <h2 id="h6">6. 개인정보 보호책임자와 문의</h2>
+    <ul>
+      <li>개인정보 보호책임자: 황성민(총신신대원 전도사, 앱 개발자)</li>
+      <li>메일: <a href="mailto:8282911a@naver.com">8282911a@naver.com</a></li>
+      <li>카카오톡 ID: 8282911a</li>
+    </ul>
+    <p>개인정보 침해 신고나 상담은 개인정보침해신고센터(국번 없이 118, <a href="https://privacy.kisa.or.kr" rel="noopener">privacy.kisa.or.kr</a>)에서도 받습니다.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h7">
+    <h2 id="h7">7. 안내가 바뀔 때</h2>
+    <p>이 안내를 바꾸면 이 쪽에 바뀐 내용과 시행일을 함께 알립니다.</p>
+    <p>시행일: 2026년 12월 8일</p>
+  </section>
+
+  <footer>
+    <a class="open" href="./">게시판으로</a>
+    <span>© 2026 황성민. 질문·후기 게시판</span>
+  </footer>
+</div>
+</body>
+</html>
