@@ -66,6 +66,10 @@ textarea{resize:vertical;min-height:200px;line-height:1.65}
 .stars{color:var(--gold);letter-spacing:1px;white-space:nowrap}
 .empty{padding:26px 16px;text-align:center;color:var(--soft);background:var(--paper);border:1px dashed var(--line);border-radius:12px;margin:0}
 .note{padding:10px 14px;border-radius:12px;color:var(--warn);background:var(--warnbg);font-weight:700;margin:0}
+.note.lock{color:var(--ink);background:var(--markbg);font-weight:400}
+.privrow{display:grid;grid-template-columns:minmax(7em,auto) 1fr;gap:8px 12px;align-items:center;margin-top:10px}
+.privrow label{font-weight:700}
+.card .hint{color:var(--soft);font-size:14px;line-height:1.6}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 0}
 .pg{color:var(--soft)}
 .skel{height:70px;border-radius:12px;background:linear-gradient(90deg,var(--paper) 0%,var(--line) 50%,var(--paper) 100%);background-size:200% 100%;animation:sk 1.3s linear infinite}

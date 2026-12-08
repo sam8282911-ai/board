@@ -129,6 +129,14 @@
     return c;
   }
 
+  // 비밀글 설정: choose = 글쓴이가 고름, all = 모든 새 글을 비밀글로, off = 쓰지 않음.
+  // 서버가 아직 알려 주지 않았으면(예전 서버) 처음 정한 대로 질문은 choose, 후기는 off 입니다.
+  const PRIV = { choose: '글쓴이가 고름', all: '모든 글을 비밀글로', off: '비밀글 안 씀' };
+  function privOf(board) {
+    const m = st.cfg && st.cfg.priv && st.cfg.priv[board];
+    return PRIV[m] ? m : (board === 'qna' ? 'choose' : 'off');
+  }
+
   /* ───────────── 관리자 표시 ───────────── */
 
   function readAdmin() {
@@ -424,6 +432,9 @@
         p.status === 'show'
           ? h('button', { class: 'btn', type: 'button', text: '숨기기', onclick: e => adminDo(e.currentTarget, { op: 'status', id: p.id, status: 'hidden' }, msg, '글을 숨겼습니다. 이제 관리자에게만 보입니다.') })
           : h('button', { class: 'btn', type: 'button', text: p.status === 'wait' ? '공개하기' : '다시 보이기', onclick: e => adminDo(e.currentTarget, { op: 'status', id: p.id, status: 'show' }, msg, '글을 공개했습니다.') }),
+        p.secret
+          ? h('button', { class: 'btn', type: 'button', text: '비밀글 풀기', onclick: e => adminDo(e.currentTarget, { op: 'secret', id: p.id, on: false }, msg, '비밀글을 풀었습니다. 이제 누구나 볼 수 있습니다.') })
+          : h('button', { class: 'btn', type: 'button', text: '🔒 비밀글로 바꾸기', onclick: e => adminDo(e.currentTarget, { op: 'secret', id: p.id, on: true }, msg, '비밀글로 바꿨습니다. 이제 글쓴이와 관리자만 볼 수 있습니다.') }),
         delButton(p, msg)),
       msg);
     return box;
@@ -486,7 +497,6 @@
     const info = BOARDS[board];
     paintNav(board, false);
     setTitle(editing ? '글 고치기' : info.write);
-    if (!editing) config().catch(() => { /* 올릴 때 다시 받습니다 */ });
     const draftKey = 'board-draft-' + board;
     let draft = {};
     if (!editing) { try { draft = JSON.parse(load(draftKey) || '{}') || {}; } catch (e) { draft = {}; } }
@@ -505,8 +515,18 @@
     content.addEventListener('input', recount);
     recount();
     const rate = board === 'review' ? ratingInput(editing ? p.rating : (draft.rating || 0)) : null;
-    const secret = board === 'qna' ? h('input', { type: 'checkbox', name: 'secret' }) : null;
-    if (secret) secret.checked = editing ? !!p.secret : !!draft.secret;
+    // 비밀글: 관리자가 게시판마다 정한 대로(글쓴이가 고름 / 모두 비밀글 / 쓰지 않음) 보여 줍니다.
+    const secret = h('input', { type: 'checkbox', name: 'secret' });
+    secret.checked = editing ? !!p.secret : !!draft.secret;
+    const secretBox = h('label', { class: 'check', hidden: true }, secret, h('span', {}, h('b', { text: '비밀글로 쓰기' }), ' — 글쓴이와 관리자만 볼 수 있습니다.'));
+    const secretAll = h('p', { class: 'note lock', hidden: true }, h('b', { text: '🔒 이 게시판의 글은 모두 비밀글로 올라갑니다.' }), ' 글쓴이와 관리자만 볼 수 있습니다.');
+    const paintSecret = () => {
+      const m = privOf(board);
+      secretBox.hidden = m !== 'choose';
+      secretAll.hidden = m !== 'all';
+    };
+    paintSecret();
+    config().then(() => { if (alive()) paintSecret(); }).catch(() => { /* 올릴 때 다시 받습니다 */ });
     const agree = editing ? null : h('input', { type: 'checkbox', name: 'agree' });
     const hp = h('input', { type: 'text', name: 'homepage', tabindex: '-1', autocomplete: 'off' });
     const msg = h('p', { class: 'msg', role: 'alert' });
@@ -514,7 +534,7 @@
     const btn = h('button', { class: 'btn primary', type: 'submit', text: label });
     const saveDraft = () => {
       if (editing) return;
-      store(draftKey, JSON.stringify({ app: appSel.value, name: name.value, title: title.value, content: content.value, rating: rate ? rate.get() : 0, secret: secret ? secret.checked : false }));
+      store(draftKey, JSON.stringify({ app: appSel.value, name: name.value, title: title.value, content: content.value, rating: rate ? rate.get() : 0, secret: secret.checked }));
     };
 
     view.append(h('form', { class: 'write', novalidate: true, oninput: saveDraft, onchange: saveDraft, onsubmit: ev => { ev.preventDefault(); send(); } },
@@ -530,7 +550,7 @@
       field('제목', title),
       field('내용', content),
       count,
-      secret ? h('label', { class: 'check' }, secret, h('span', {}, h('b', { text: '비밀글로 쓰기' }), ' — 글쓴이와 관리자만 볼 수 있습니다.')) : null,
+      secretBox, secretAll,
       agree ? h('label', { class: 'check' }, agree, h('span', {}, '이름과 글을 이 게시판에 올리는 데 동의합니다. ', h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener', text: '개인정보 처리 안내' }))) : null,
       h('div', { class: 'hp', 'aria-hidden': 'true' }, h('label', {}, '홈페이지 ', hp)),
       msg,
@@ -544,7 +564,8 @@
 
     async function send() {
       msg.textContent = '';
-      const d = { app: appSel.value, title: title.value.trim(), content: content.value.trim(), secret: secret ? secret.checked : false, rating: rate ? rate.get() : 0 };
+      const m = privOf(board);
+      const d = { app: appSel.value, title: title.value.trim(), content: content.value.trim(), secret: m === 'all' || (m === 'choose' && secret.checked), rating: rate ? rate.get() : 0 };
       if (!editing) { d.name = name.value.trim(); d.pw = pw.value; }
       const bad = check(d, board, editing);
       if (bad) return fail(bad);
@@ -695,8 +716,33 @@
   function adminPanel() {
     const mod = h('input', { type: 'checkbox', disabled: true });
     const modMsg = h('p', { class: 'msg', role: 'alert' });
+    // 비밀글 설정: 게시판마다 하나씩 고릅니다.
+    const privMsg = h('p', { class: 'msg', role: 'alert' });
+    const privSel = {};
+    const privRows = Object.keys(BOARDS).filter(b => b === 'qna' || b === 'review').map(b => {
+      const sel = h('select', { id: 'priv-' + b, disabled: true }, Object.keys(PRIV).map(k => h('option', { value: k, text: PRIV[k] })));
+      sel.value = privOf(b);
+      privSel[b] = sel;
+      sel.addEventListener('change', async () => {
+        if (!st.admin) { location.hash = '#admin'; return; }
+        const before = privOf(b);
+        sel.disabled = true; privMsg.textContent = '';
+        try {
+          const r = await api({ a: 'admin', op: 'priv', board: b, mode: sel.value, token: st.admin.token }, true);
+          if (st.cfg) st.cfg.priv = r.priv;
+          sel.value = r.priv[b];
+          toast(BOARDS[b].name + ' 비밀글 설정: ' + PRIV[r.priv[b]]);
+        } catch (e) { sel.value = before; privMsg.textContent = errText(e); } finally { sel.disabled = false; }
+      });
+      return [h('label', { for: 'priv-' + b, text: BOARDS[b].name }), sel];
+    });
     api({ a: 'admin', op: 'state', token: st.admin.token }, true)
-      .then(r => { mod.checked = !!r.moderate; mod.disabled = false; })
+      .then(r => {
+        mod.checked = !!r.moderate; mod.disabled = false;
+        if (!r.priv) { privMsg.textContent = '게시판 서버를 새 버전으로 바꾸면 쓸 수 있습니다.'; return; }
+        if (st.cfg) st.cfg.priv = r.priv;
+        for (const b in privSel) { privSel[b].value = r.priv[b]; privSel[b].disabled = false; }
+      })
       .catch(e => { modMsg.textContent = errText(e); });
     mod.addEventListener('change', async () => {
       if (!st.admin) { location.hash = '#admin'; return; }
@@ -717,7 +763,7 @@
     return h('div', {},
       h('div', { class: 'card' },
         h('h1', { tabindex: '-1', text: '관리자' }),
-        h('p', { text: '관리자로 들어와 있습니다. 목록에 비밀글과 숨긴 글도 보이고, 글을 열면 아래쪽에 답변·숨기기·지우기 도구가 나옵니다.' }),
+        h('p', { text: '관리자로 들어와 있습니다. 목록에 비밀글과 숨긴 글도 보이고, 글을 열면 아래쪽에 답변·숨기기·비밀글·지우기 도구가 나옵니다.' }),
         h('p', { text: '이 로그인은 이 창(탭)을 닫거나 12시간이 지나면 풀립니다.' }),
         h('div', { class: 'actions' },
           h('a', { class: 'btn primary', href: '#qna', text: '질문 보기' }),
@@ -728,6 +774,12 @@
         h('h2', { text: '새 글 공개' }),
         h('label', { class: 'check' }, mod, h('span', { text: '새 글은 제가 확인한 뒤에 공개하기 (광고 글이 많아질 때 켜 두세요)' })),
         modMsg),
+      h('div', { class: 'card' },
+        h('h2', { text: '비밀글 설정' }),
+        h('p', { text: '비밀글은 글쓴이(글 비밀번호)와 관리자만 볼 수 있습니다. 목록에는 🔒 표시와 이름만 나옵니다.' }),
+        h('div', { class: 'privrow' }, privRows),
+        h('p', { class: 'hint', text: '‘글쓴이가 고름’은 글쓰기 화면에 ‘비밀글로 쓰기’ 칸이 나옵니다. ‘모든 글을 비밀글로’는 새 글이 모두 비밀글이 됩니다. 이미 올라온 글은 그대로이니, 글마다 바꾸려면 글을 열고 관리자 도구의 ‘비밀글로 바꾸기’를 누르세요.' }),
+        privMsg),
       h('div', { class: 'card' },
         h('h2', { text: '관리자 비밀번호 바꾸기' }),
         h('form', {
